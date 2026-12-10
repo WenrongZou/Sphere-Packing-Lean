@@ -44,10 +44,11 @@ noncomputable def DivDiscBound : ℝ :=
 include hpoly in
 /-- Polynomial growth of `c` is preserved under shifting the index by `n₀`. -/
 theorem hpoly' : (fun n : ℕ ↦ c (n + n₀)) =O[atTop] fun n : ℕ ↦ (n ^ k : ℝ) := by
-  have h : (fun n : ℕ ↦ ((n + n₀ : ℕ) : ℝ)) =O[atTop] fun n : ℕ ↦ (n : ℝ) := by
+  have h : (fun n : ℕ ↦ (n + n₀ : ℝ)) =O[atTop] fun n : ℕ ↦ (n : ℝ) := by
     simpa using (isBigO_refl (fun n : ℕ ↦ (n : ℝ)) atTop).add
       ((isLittleO_const_id_atTop (n₀ : ℝ)).isBigO.comp_tendsto tendsto_natCast_atTop_atTop)
-  exact (hpoly.comp_tendsto (tendsto_add_atTop_nat n₀)).trans (h.pow k)
+  refine (hpoly.comp_tendsto (tendsto_add_atTop_nat n₀)).trans ?_
+  simpa [Function.comp_def] using h.pow k
 
 section aux
 
@@ -88,10 +89,10 @@ private lemma norm_tsum_fouterm_le : ‖∑' n : ℕ, fouterm c z (n + n₀)‖ 
   rw [← tsum_mul_left]
   refine (norm_tsum_le_tsum_norm hcsum.norm).trans <| Summable.tsum_le_tsum (fun n ↦ ?_)
     hcsum.norm ((summable_norm_mul_exp c n₀ k hpoly).mul_left _)
-  have h : (π * I * ((n + n₀ : ℕ) : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
+  have h : (π * I * (n + n₀ : ℂ) * z).re = -π * n₀ * z.im + -π * n * z.im := by
     simp
     ring
-  rw [fouterm, norm_mul, Complex.norm_exp, h, Real.exp_add, mul_left_comm]
+  rw [fouterm, Nat.cast_add, norm_mul, Complex.norm_exp, h, Real.exp_add, mul_left_comm]
   gcongr
   linarith [mul_nonneg (mul_nonneg pi_pos.le n.cast_nonneg) (sub_nonneg.2 hz.le)]
 
