@@ -28,7 +28,7 @@ level `Γ(2)`, this follows from Lemma 7.6 (`DivDiscBoundOfPolyFourierCoeff`) ap
 @[expose] public section
 
 open UpperHalfPlane hiding I
-open Complex Real Filter Asymptotics CongruenceSubgroup ModularForm
+open Complex Real Filter Asymptotics CongruenceSubgroup ModularForm PowerSeries
 open scoped MatrixGroups ModularForm
 
 namespace MagicFunction.PsiBounds
@@ -44,10 +44,10 @@ lemma two_mem_strictPeriods_Gamma_two :
 /-- The `q`-expansion of `f` (with `q = e^{πiz}`), written with the `fouterm`s of Lemma 7.6. -/
 lemma hasSum_fouterm {k : ℤ} (f : ModularForm Γ(2) k) {n₀ : ℕ}
     (hf₀ : ∀ m < n₀, (qExpansion 2 f).coeff m = 0) (z : ℍ) :
-    HasSum (fun n : ℕ ↦ fouterm (fun n ↦ (qExpansion 2 f).coeff n) z (n + n₀)) (f z) := by
+    HasSum (fun n : ℕ ↦ fouterm ((qExpansion 2 f).coeff ·) z (n + n₀)) (f z) := by
   have h := (hasSum_nat_add_iff' n₀).2
     (ModularForm.hasSum_qExpansion f two_pos two_mem_strictPeriods_Gamma_two z)
-  rw [Finset.sum_eq_zero fun i hi ↦ by simp [hf₀ i (Finset.mem_range.1 hi)], sub_zero] at h
+  rw [Finset.sum_eq_zero fun i hi ↦ by simp [hf₀ i (Finset.mem_range.mp hi)], sub_zero] at h
   convert h using 2 with n
   rw [fouterm, Function.Periodic.qParam, ← Complex.exp_natCast_mul]
   congr 2
@@ -68,21 +68,18 @@ theorem norm_div_Δ_le {k : ℤ} (hk : 0 ≤ k) (f : ModularForm Γ(2) k) {n₀ 
 /-! ### The `q`-expansions of the numerators -/
 
 /-- `H₂ = O(q)`: the constant term of the `q`-expansion of `H₂` vanishes. -/
-lemma qExpansion_H₂_coeff_zero : (qExpansion 2 H₂_MF).coeff 0 = 0 := by
-  rw [qExpansion_coeff_zero two_pos
+lemma constantCoeff_qExpansion_H₂_MF : (qExpansion 2 H₂_MF).constantCoeff = 0 := by
+  rw [← coeff_zero_eq_constantCoeff_apply, qExpansion_coeff_zero two_pos
     (ModularFormClass.analyticAt_cuspFunction_zero H₂_MF two_pos two_mem_strictPeriods_Gamma_two)
     (SlashInvariantFormClass.periodic_comp_ofComplex H₂_MF two_mem_strictPeriods_Gamma_two)]
   exact IsZeroAtImInfty.valueAtInfty_eq_zero H₂_tendsto_atImInfty
 
 /-- `G = O(q³)`, since `G` is divisible by `H₂³`. -/
 lemma qExpansion_G_MF_coeff {m : ℕ} (hm : m < 3) : (qExpansion 2 G_MF).coeff m = 0 := by
-  have hΓ := two_mem_strictPeriods_Gamma_two
-  have hX : PowerSeries.X ∣ qExpansion 2 H₂_MF :=
-    PowerSeries.X_dvd_iff.2 (by simpa using qExpansion_H₂_coeff_zero)
-  refine PowerSeries.X_pow_dvd_iff.1 ?_ m hm
-  simp only [G_MF, ModularForm.qExpansion_mul two_pos hΓ]
-  rw [show (PowerSeries.X : PowerSeries ℂ) ^ 3 = PowerSeries.X * PowerSeries.X * PowerSeries.X by
-    ring]
+  have hX : X ∣ qExpansion 2 H₂_MF := X_dvd_iff.mpr constantCoeff_qExpansion_H₂_MF
+  refine X_pow_dvd_iff.mp ?_ m hm
+  simp only [G_MF, ModularForm.qExpansion_mul two_pos two_mem_strictPeriods_Gamma_two]
+  rw [show (X (R := ℂ)) ^ 3 = X * X * X by ring]
   exact dvd_mul_of_dvd_left (mul_dvd_mul (mul_dvd_mul hX hX) hX) _
 
 /-! ### Lemma 7.33 -/
