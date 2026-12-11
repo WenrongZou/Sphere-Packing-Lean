@@ -78,8 +78,7 @@ lemma constantCoeff_qExpansion_H₂_MF : (qExpansion 2 H₂_MF).constantCoeff = 
 lemma qExpansion_G_MF_coeff {m : ℕ} (hm : m < 3) : (qExpansion 2 G_MF).coeff m = 0 := by
   have hX : X ∣ qExpansion 2 H₂_MF := X_dvd_iff.mpr constantCoeff_qExpansion_H₂_MF
   refine X_pow_dvd_iff.mp ?_ m hm
-  simp only [G_MF, ModularForm.qExpansion_mul two_pos two_mem_strictPeriods_Gamma_two]
-  rw [show (X (R := ℂ)) ^ 3 = X * X * X by ring]
+  simp only [G_MF, ModularForm.qExpansion_mul two_pos two_mem_strictPeriods_Gamma_two, pow_three']
   exact dvd_mul_of_dvd_left (mul_dvd_mul (mul_dvd_mul hX hX) hX) _
 
 /-! ### Lemma 7.33 -/
